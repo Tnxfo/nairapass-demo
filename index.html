@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NairaPass — Live Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0A1628;--navy2:#0f2040;--gold:#C9A84C;--gold2:#e8c46a;--gold-light:#FBF3DC;
+  --white:#FFFFFF;--off:#F5F7FA;--slate:#4A5568;--muted:#8898AA;--border:rgba(10,22,40,0.1);
+  --green:#1A7A4A;--green-bg:#EAFAF1;--red:#C0392B;--red-bg:#FDECEA;
+  --r:16px;--rm:10px;
+}
+html,body{height:100%;background:#0d1b2e;overflow:hidden;font-family:'DM Sans',sans-serif}
+
+/* ─── LANDING PAGE ─────────────────────────────────────────────────────── */
+#landing{
+  position:fixed;inset:0;background:var(--navy);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  z-index:100;transition:opacity 0.6s,transform 0.6s;
+  background-image:radial-gradient(ellipse 80% 60% at 50% 0%, rgba(201,168,76,0.12) 0%, transparent 70%);
+}
+#landing.out{opacity:0;transform:scale(1.04);pointer-events:none}
+.land-logo{
+  width:80px;height:80px;background:var(--gold);border-radius:22px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Playfair Display',serif;font-size:38px;font-weight:900;color:var(--navy);
+  margin-bottom:28px;box-shadow:0 16px 48px rgba(201,168,76,0.3);
+}
+.land-title{font-family:'Playfair Display',serif;font-size:clamp(36px,6vw,64px);font-weight:900;color:var(--white);text-align:center;line-height:1.1;margin-bottom:12px}
+.land-title span{color:var(--gold)}
+.land-sub{font-size:16px;color:rgba(255,255,255,0.55);text-align:center;max-width:440px;line-height:1.7;margin-bottom:40px;font-weight:300}
+.land-tag{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:48px}
+.land-cta{
+  background:var(--gold);color:var(--navy);border:none;padding:16px 48px;
+  border-radius:50px;font-size:16px;font-weight:700;cursor:pointer;
+  font-family:'DM Sans',sans-serif;letter-spacing:0.3px;
+  transition:all 0.2s;box-shadow:0 8px 32px rgba(201,168,76,0.35);
+}
+.land-cta:hover{background:var(--gold2);transform:translateY(-2px);box-shadow:0 12px 40px rgba(201,168,76,0.45)}
+.land-badges{display:flex;gap:16px;margin-top:32px;flex-wrap:wrap;justify-content:center}
+.land-badge{
+  padding:7px 16px;border:1px solid rgba(255,255,255,0.12);border-radius:20px;
+  font-size:12px;color:rgba(255,255,255,0.5);font-weight:400;
+}
+
+/* ─── MAIN LAYOUT ──────────────────────────────────────────────────────── */
+#app{display:flex;height:100vh;opacity:0;transition:opacity 0.5s 0.1s}
+#app.in{opacity:1}
+
+/* ─── LEFT SIDEBAR ─────────────────────────────────────────────────────── */
+#sidebar{
+  width:260px;flex-shrink:0;background:var(--navy);
+  display:flex;flex-direction:column;border-right:1px solid rgba(255,255,255,0.07);
+  overflow:hidden;
+}
+.sb-logo{
+  padding:24px 20px 20px;border-bottom:1px solid rgba(255,255,255,0.07);
+  display:flex;align-items:center;gap:12px;
+}
+.sb-logo-mark{
+  width:36px;height:36px;background:var(--gold);border-radius:10px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Playfair Display',serif;font-size:18px;font-weight:900;color:var(--navy);
+}
+.sb-logo-text{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--white)}
+.sb-logo-sub{font-size:10px;color:rgba(255,255,255,0.3);font-weight:400;margin-top:1px}
+.sb-nav{flex:1;padding:16px 12px;overflow-y:auto}
+.sb-nav::-webkit-scrollbar{width:0}
+.sb-section{font-size:10px;letter-spacing:2px;color:rgba(255,255,255,0.25);font-weight:600;padding:12px 8px 6px;text-transform:uppercase}
+.sb-item{
+  display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:10px;
+  cursor:pointer;transition:all 0.15s;margin-bottom:2px;
+  font-size:13px;color:rgba(255,255,255,0.55);font-weight:500;
+}
+.sb-item:hover{background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.85)}
+.sb-item.active{background:rgba(201,168,76,0.15);color:var(--gold)}
+.sb-item-icon{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.sb-badge{
+  margin-left:auto;font-size:10px;background:rgba(201,168,76,0.2);
+  color:var(--gold);padding:2px 7px;border-radius:10px;font-weight:600;
+}
+.sb-footer{padding:16px;border-top:1px solid rgba(255,255,255,0.07)}
+.sb-footer-text{font-size:11px;color:rgba(255,255,255,0.2);line-height:1.6}
+.sb-progress{margin-top:8px}
+.sb-progress-label{font-size:10px;color:rgba(255,255,255,0.3);margin-bottom:4px;display:flex;justify-content:space-between}
+.sb-progress-bar{height:3px;background:rgba(255,255,255,0.08);border-radius:2px}
+.sb-progress-fill{height:100%;background:var(--gold);border-radius:2px;transition:width 0.3s}
+
+/* ─── CONTENT AREA ─────────────────────────────────────────────────────── */
+#content{
+  flex:1;display:flex;flex-direction:column;overflow:hidden;
+  background:#0d1b2e;
+}
+#topbar{
+  height:60px;background:rgba(13,27,46,0.95);backdrop-filter:blur(8px);
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;flex-shrink:0;
+}
+.topbar-title{font-size:15px;font-weight:600;color:var(--white);font-family:'DM Sans',sans-serif}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.topbar-btn{
+  padding:7px 18px;border-radius:20px;font-size:12px;font-weight:600;
+  cursor:pointer;transition:all 0.15s;font-family:'DM Sans',sans-serif;border:none;
+}
+.topbar-btn-ghost{background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.7)}
+.topbar-btn-ghost:hover{background:rgba(255,255,255,0.1)}
+.topbar-btn-gold{background:var(--gold);color:var(--navy)}
+.topbar-btn-gold:hover{background:var(--gold2)}
+#panel{flex:1;overflow:hidden;position:relative}
+
+/* ─── PHONE DEMO PANEL ─────────────────────────────────────────────────── */
+.demo-panel{
+  height:100%;display:flex;align-items:center;justify-content:center;gap:40px;
+  padding:24px;overflow:auto;
+}
+.demo-phone-wrap{position:relative;flex-shrink:0}
+.phone-glow{
+  position:absolute;inset:-20px;border-radius:60px;
+  background:radial-gradient(ellipse at center,rgba(201,168,76,0.12) 0%,transparent 70%);
+  pointer-events:none;
+}
+.phone-frame{
+  width:300px;background:var(--navy);border-radius:42px;
+  padding:12px;box-shadow:0 32px 80px rgba(0,0,0,0.6),0 0 0 1px rgba(255,255,255,0.08);
+  position:relative;z-index:1;
+}
+.phone-notch-wrap{
+  height:26px;display:flex;align-items:center;justify-content:center;margin-bottom:4px;
+}
+.phone-notch{
+  width:88px;height:22px;background:#060f1c;border-radius:0 0 14px 14px;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.notch-cam{width:8px;height:8px;background:#1a2a3a;border-radius:50%}
+.notch-sensor{width:18px;height:4px;background:#1a2a3a;border-radius:2px}
+.phone-screen{
+  background:#F5F7FA;border-radius:30px;overflow:hidden;
+  min-height:560px;position:relative;
+}
+.status-bar{
+  height:42px;background:var(--navy);display:flex;align-items:center;
+  justify-content:space-between;padding:0 18px;
+}
+.s-time{color:white;font-size:12px;font-weight:700;font-family:'DM Sans',sans-serif}
+.s-icons{display:flex;align-items:center;gap:3px}
+.sig-b{width:3px;background:white;border-radius:1px}
+.batt{width:18px;height:9px;border:1.5px solid rgba(255,255,255,0.6);border-radius:2px;position:relative;margin-left:5px}
+.batt::before{content:'';position:absolute;left:1px;top:1px;right:4px;bottom:1px;background:white;border-radius:1px}
+.batt::after{content:'';position:absolute;right:-4px;top:50%;transform:translateY(-50%);width:2px;height:5px;background:rgba(255,255,255,0.4);border-radius:1px}
+
+/* SCREEN CONTENT */
+.scr{display:none;flex-direction:column;min-height:518px}
+.scr.on{display:flex}
+.app-hdr{background:var(--navy);padding:14px 18px 18px;display:flex;align-items:center;justify-content:space-between}
+.hdr-title{color:white;font-size:15px;font-family:'Playfair Display',serif;font-weight:700}
+.hdr-back{color:var(--gold);font-size:12px;cursor:pointer;font-weight:600}
+.scroll{flex:1;overflow-y:auto;padding:14px}
+.scroll::-webkit-scrollbar{width:0}
+.btn-g{
+  width:100%;padding:13px;background:var(--gold);color:var(--navy);border:none;
+  border-radius:var(--rm);font-size:14px;font-weight:700;cursor:pointer;
+  transition:opacity 0.15s;font-family:'DM Sans',sans-serif;
+}
+.btn-g:hover{opacity:0.88}
+.btn-s{
+  width:100%;padding:12px;background:transparent;color:var(--navy);
+  border:1.5px solid var(--navy);border-radius:var(--rm);font-size:13px;
+  font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s;
+}
+.card-s{background:white;border-radius:var(--r);border:1px solid var(--border);padding:14px;margin-bottom:10px}
+.tag{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;font-family:'DM Sans',sans-serif}
+.tg{background:#EAFAF1;color:#1A7A4A}.tgo{background:#FBF3DC;color:#7A5500}
+.inp{width:100%;padding:11px 12px;border:1.5px solid var(--border);border-radius:var(--rm);font-size:13px;font-family:'DM Sans',sans-serif;background:white;color:var(--navy);outline:none}
+.inp:focus{border-color:var(--gold)}
+.inp-lbl{font-size:11px;color:var(--slate);margin-bottom:4px;font-weight:500}
+.kp-row{display:flex;align-items:center;gap:0;padding:12px 16px 4px}
+.kp-s{display:flex;flex-direction:column;align-items:center;flex:1}
+.kp-c{width:26px;height:26px;border-radius:50%;border:2px solid rgba(0,0,0,0.1);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;background:white;color:var(--muted);font-family:'DM Sans',sans-serif}
+.kp-c.dn{background:var(--green);border-color:var(--green);color:white}
+.kp-c.cu{background:var(--navy);border-color:var(--navy);color:var(--gold)}
+.kp-lbl{font-size:9px;color:var(--muted);margin-top:3px;text-align:center;font-family:'DM Sans',sans-serif}
+.kp-line{flex:1;height:1px;background:rgba(0,0,0,0.1);margin-bottom:16px}
+.kp-line.dn{background:var(--green)}
+.scan-box{
+  margin:0 14px 12px;background:var(--navy);border-radius:14px;height:150px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:2px dashed rgba(201,168,76,0.35);position:relative;overflow:hidden;
+}
+.scan-corner{position:absolute;width:18px;height:18px;border-color:var(--gold);border-style:solid}
+.sc-tl{top:8px;left:8px;border-width:2px 0 0 2px}
+.sc-tr{top:8px;right:8px;border-width:2px 2px 0 0}
+.sc-bl{bottom:8px;left:8px;border-width:0 0 2px 2px}
+.sc-br{bottom:8px;right:8px;border-width:0 2px 2px 0}
+.scan-line{position:absolute;left:8px;right:8px;height:1.5px;background:var(--gold);opacity:0.7;animation:scanMove 2.5s ease-in-out infinite}
+@keyframes scanMove{0%{top:8px}50%{top:132px}100%{top:8px}}
+.vc-card{
+  margin:14px;border-radius:18px;background:linear-gradient(135deg,#0A1628 0%,#1c3254 100%);
+  padding:20px;position:relative;overflow:hidden;min-height:150px;
+}
+.vc-bg1{position:absolute;right:-15px;top:-15px;width:130px;height:130px;border-radius:50%;border:22px solid rgba(201,168,76,0.07)}
+.vc-bg2{position:absolute;right:15px;bottom:-25px;width:80px;height:80px;border-radius:50%;border:16px solid rgba(201,168,76,0.05)}
+.vc-chip{width:30px;height:22px;background:var(--gold);border-radius:4px;margin-bottom:18px}
+.vc-num{color:rgba(255,255,255,0.45);font-size:12px;letter-spacing:3px;font-family:'DM Sans',sans-serif;margin-bottom:14px}
+.vc-bot{display:flex;justify-content:space-between;align-items:flex-end}
+.vc-name{color:white;font-size:11px;font-weight:700;font-family:'DM Sans',sans-serif;letter-spacing:1px}
+.vc-exp{color:white;font-size:12px;font-family:'DM Sans',sans-serif}
+.vc-net{display:flex;margin-left:4px}
+.vc-net div{width:24px;height:24px;border-radius:50%}
+.vc-net div:first-child{background:rgba(235,90,90,0.75);margin-right:-7px}
+.vc-net div:last-child{background:rgba(255,167,0,0.75)}
+.fx-box{background:var(--navy);border-radius:14px;padding:16px;text-align:center;margin-bottom:12px}
+.fx-lbl{color:rgba(255,255,255,0.45);font-size:10px;font-family:'DM Sans',sans-serif;margin-bottom:2px}
+.fx-amt{color:white;font-size:26px;font-family:'Playfair Display',serif;font-weight:700}
+.fx-arr{color:var(--gold);font-size:18px;margin:4px 0}
+.fx-ngn{color:var(--gold);font-size:20px;font-family:'Playfair Display',serif;font-weight:700}
+.fx-rate{color:rgba(255,255,255,0.35);font-size:10px;font-family:'DM Sans',sans-serif;margin-top:2px}
+.pay-row{display:flex;align-items:center;justify-content:space-between;background:white;border:1.5px solid var(--border);border-radius:var(--rm);padding:11px;margin-bottom:8px;cursor:pointer}
+.pay-row.sel{border-color:var(--gold);background:#FBF3DC}
+.pay-icon{width:30px;height:30px;border-radius:7px;background:var(--navy);display:flex;align-items:center;justify-content:center;font-size:13px}
+.pay-name{font-size:12px;font-weight:700;color:var(--navy);font-family:'DM Sans',sans-serif}
+.pay-sub{font-size:10px;color:var(--muted);font-family:'DM Sans',sans-serif}
+.chk{width:16px;height:16px;border-radius:50%;border:2px solid rgba(0,0,0,0.15)}
+.chk.on{background:var(--gold);border-color:var(--gold);display:flex;align-items:center;justify-content:center}
+.chk.on::after{content:'';width:5px;height:5px;border-radius:50%;background:white}
+.txn{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(0,0,0,0.06)}
+.txn:last-child{border-bottom:none}
+.txn-ic{width:34px;height:34px;border-radius:9px;background:#EEF0F4;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.txn-n{font-size:12px;font-weight:700;color:var(--navy);font-family:'DM Sans',sans-serif}
+.txn-d{font-size:10px;color:var(--muted);font-family:'DM Sans',sans-serif}
+.txn-a{font-size:12px;font-weight:700;margin-left:auto;font-family:'DM Sans',sans-serif;flex-shrink:0}
+.dr{color:var(--red)}.cr{color:var(--green)}
+.qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 14px 6px}
+.qa{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 6px;background:white;border-radius:10px;border:1px solid var(--border);cursor:pointer;transition:all 0.15s}
+.qa:hover{border-color:var(--gold);background:#FBF3DC}
+.qa-i{font-size:16px}.qa-l{font-size:10px;font-weight:700;color:var(--navy);font-family:'DM Sans',sans-serif;text-align:center}
+.set-row{display:flex;align-items:center;justify-content:space-between;background:white;padding:12px 13px;border-bottom:1px solid var(--border);cursor:pointer}
+.set-row:first-child{border-radius:10px 10px 0 0}
+.set-row:last-child{border-radius:0 0 10px 10px;border-bottom:none}
+.set-ico{font-size:15px;margin-right:9px}
+.set-nm{font-size:12px;font-weight:700;color:var(--navy);font-family:'DM Sans',sans-serif}
+.set-sb{font-size:10px;color:var(--muted);font-family:'DM Sans',sans-serif}
+.tog{width:32px;height:18px;background:var(--green);border-radius:9px;position:relative;flex-shrink:0}
+.tog::after{content:'';position:absolute;right:2px;top:2px;width:14px;height:14px;background:white;border-radius:50%}
+.tr-box{background:var(--navy);border-radius:14px;padding:18px;text-align:center;margin-bottom:12px}
+.tr-num{color:rgba(255,255,255,0.6);font-size:16px;letter-spacing:2px;font-family:'DM Sans',sans-serif}
+.tr-name{color:var(--gold);font-size:14px;font-family:'Playfair Display',serif;font-weight:700;margin-top:6px}
+.tr-bank{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.07);border-radius:20px;padding:4px 10px;color:rgba(255,255,255,0.5);font-size:10px;font-family:'DM Sans',sans-serif;margin-top:8px}
+.bnav{display:flex;background:white;border-top:1px solid var(--border);padding:7px 0 3px}
+.bni{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:3px 0}
+.bni-i{font-size:17px}.bni-l{font-size:9px;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:600}
+.bni.on .bni-l{color:var(--navy)}
+.bni-dot{width:4px;height:4px;border-radius:50%;background:var(--gold)}
+.det-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(0,0,0,0.06);font-family:'DM Sans',sans-serif}
+.det-row:last-child{border-bottom:none}
+.det-k{font-size:11px;color:var(--muted)}.det-v{font-size:12px;font-weight:700;color:var(--navy)}
+
+/* STEP ROWS */
+.step-r{display:flex;align-items:center;gap:10px;background:white;border:1px solid var(--border);border-radius:10px;padding:11px;margin-bottom:8px}
+.step-ic{width:34px;height:34px;border-radius:9px;background:#FBF3DC;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.step-ti{font-size:12px;font-weight:700;color:var(--navy);font-family:'DM Sans',sans-serif}
+.step-su{font-size:10px;color:var(--muted);font-family:'DM Sans',sans-serif;margin-top:2px}
+.succ-ring{width:68px;height:68px;border-radius:50%;background:rgba(26,122,74,0.12);border:2px solid var(--green);display:flex;align-items:center;justify-content:center;font-size:30px;animation:popIn 0.4s ease}
+@keyframes popIn{0%{transform:scale(0.4);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.wlt-btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:11px;border-radius:10px;border:1.5px solid var(--border);background:white;font-size:12px;font-weight:700;cursor:pointer;flex:1;font-family:'DM Sans',sans-serif;color:var(--navy);transition:all 0.15s}
+.wlt-btn:hover{border-color:var(--navy)}
+.wlt-apple{background:var(--navy);color:white;border-color:var(--navy)}
+.info-box{background:#FBF3DC;border:1px solid rgba(201,168,76,0.3);border-radius:10px;padding:10px 12px;font-size:11px;color:#7A5500;font-family:'DM Sans',sans-serif;line-height:1.5;margin-bottom:10px}
+.ts-r{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid rgba(0,0,0,0.06);font-family:'DM Sans',sans-serif}
+.ts-r:last-child{border-bottom:none}
+.ts-n{width:20px;height:20px;border-radius:50%;background:var(--navy);color:var(--gold);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.ts-t{font-size:11px;color:var(--slate);line-height:1.5}
+
+/* ─── SCREEN NAV STRIP ─────────────────────────────────────────────────── */
+.screen-strip{
+  display:flex;gap:6px;flex-wrap:wrap;padding:0 20px;
+  max-width:340px;
+}
+.ss-btn{
+  padding:5px 12px;font-size:11px;font-weight:600;
+  border:1.5px solid rgba(255,255,255,0.15);border-radius:20px;
+  background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.5);
+  cursor:pointer;transition:all 0.15s;font-family:'DM Sans',sans-serif;
+}
+.ss-btn:hover{border-color:rgba(201,168,76,0.4);color:rgba(255,255,255,0.8)}
+.ss-btn.active{background:rgba(201,168,76,0.15);border-color:var(--gold);color:var(--gold)}
+
+/* ─── RIGHT INFO PANEL ─────────────────────────────────────────────────── */
+.info-panel{
+  width:280px;flex-shrink:0;display:flex;flex-direction:column;gap:0;
+  max-height:calc(100vh - 108px);overflow-y:auto;
+}
+.info-panel::-webkit-scrollbar{width:0}
+.ip-card{
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);
+  border-radius:16px;padding:18px;margin-bottom:14px;
+}
+.ip-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.25);font-weight:600;margin-bottom:10px}
+.ip-screen-title{font-size:16px;font-weight:600;color:white;font-family:'Playfair Display',serif;margin-bottom:6px}
+.ip-screen-sub{font-size:12px;color:rgba(255,255,255,0.45);line-height:1.6;font-weight:300}
+.ip-step{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.05)}
+.ip-step:last-child{border-bottom:none}
+.ip-step-n{
+  width:18px;height:18px;border-radius:50%;background:rgba(201,168,76,0.15);
+  color:var(--gold);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;
+}
+.ip-step-t{font-size:12px;color:rgba(255,255,255,0.5);line-height:1.4}
+.ip-stat{text-align:center;padding:12px 0}
+.ip-stat-val{font-size:28px;font-weight:700;color:var(--gold);font-family:'Playfair Display',serif}
+.ip-stat-lbl{font-size:11px;color:rgba(255,255,255,0.3);margin-top:3px;font-weight:300}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat-mini{background:rgba(255,255,255,0.04);border-radius:10px;padding:10px;text-align:center}
+.stat-mini-v{font-size:18px;font-weight:700;color:var(--gold);font-family:'Playfair Display',serif}
+.stat-mini-l{font-size:10px;color:rgba(255,255,255,0.3);margin-top:2px;font-weight:300}
+.flow-arrow{
+  display:flex;align-items:center;gap:6px;padding:10px 12px;
+  background:rgba(255,255,255,0.03);border-radius:8px;margin-bottom:6px;
+  cursor:pointer;transition:all 0.15s;border:1px solid rgba(255,255,255,0.05);
+}
+.flow-arrow:hover{background:rgba(201,168,76,0.08);border-color:rgba(201,168,76,0.15)}
+.flow-arrow.curr{background:rgba(201,168,76,0.1);border-color:rgba(201,168,76,0.2)}
+.fa-num{
+  width:20px;height:20px;border-radius:50%;background:rgba(201,168,76,0.12);
+  color:var(--gold);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.fa-text{font-size:12px;color:rgba(255,255,255,0.5);font-weight:400}
+.flow-arrow.curr .fa-text{color:var(--gold)}
+
+/* ─── PITCH PANEL ──────────────────────────────────────────────────────── */
+.pitch-panel{
+  height:100%;overflow-y:auto;padding:32px 40px;
+  display:none;
+}
+.pitch-panel::-webkit-scrollbar{width:4px}
+.pitch-panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:2px}
+.pitch-panel.on{display:block}
+.pitch-section{margin-bottom:48px}
+.pitch-section-tag{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:12px}
+.pitch-h1{font-family:'Playfair Display',serif;font-size:clamp(28px,3vw,42px);font-weight:900;color:white;line-height:1.15;margin-bottom:16px}
+.pitch-body{font-size:14px;color:rgba(255,255,255,0.55);line-height:1.8;font-weight:300;max-width:680px}
+.pitch-divider{height:1px;background:rgba(255,255,255,0.06);margin:40px 0}
+.stat-row{display:flex;gap:24px;flex-wrap:wrap;margin-top:24px}
+.stat-block{flex:1;min-width:140px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:20px;text-align:center}
+.stat-v{font-size:clamp(24px,3vw,36px);font-weight:900;color:var(--gold);font-family:'Playfair Display',serif}
+.stat-l{font-size:12px;color:rgba(255,255,255,0.35);margin-top:6px;font-weight:300}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.grid-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:20px}
+.gc-icon{font-size:24px;margin-bottom:10px}
+.gc-title{font-size:15px;font-weight:600;color:white;margin-bottom:6px;font-family:'DM Sans',sans-serif}
+.gc-body{font-size:13px;color:rgba(255,255,255,0.45);line-height:1.6;font-weight:300}
+.rev-stream{display:flex;align-items:flex-start;gap:14px;padding:16px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:12px;margin-bottom:10px}
+.rs-num{width:28px;height:28px;border-radius:50%;background:rgba(201,168,76,0.15);color:var(--gold);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;font-family:'Playfair Display',serif}
+.rs-title{font-size:14px;font-weight:600;color:white;margin-bottom:4px;font-family:'DM Sans',sans-serif}
+.rs-body{font-size:12px;color:rgba(255,255,255,0.4);line-height:1.6;font-weight:300}
+.road-item{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid rgba(255,255,255,0.05)}
+.road-item:last-child{border-bottom:none}
+.road-q{width:72px;flex-shrink:0}
+.road-q-label{font-size:10px;color:var(--gold);font-weight:700;letter-spacing:1px;font-family:'DM Sans',sans-serif}
+.road-q-title{font-size:13px;color:white;font-weight:600;margin-top:2px;font-family:'DM Sans',sans-serif}
+.road-items{flex:1;display:flex;flex-direction:column;gap:6px}
+.road-dot{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:rgba(255,255,255,0.45);line-height:1.5;font-weight:300}
+.road-dot::before{content:'—';color:var(--gold);flex-shrink:0;font-weight:700}
+.cta-box{background:linear-gradient(135deg,rgba(201,168,76,0.1) 0%,rgba(201,168,76,0.04) 100%);border:1px solid rgba(201,168,76,0.2);border-radius:20px;padding:32px;text-align:center;margin-top:32px}
+.cta-amt{font-family:'Playfair Display',serif;font-size:48px;font-weight:900;color:var(--gold);line-height:1}
+.cta-sub{font-size:14px;color:rgba(255,255,255,0.45);margin:8px 0 24px;font-weight:300}
+.cta-use{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left;margin-bottom:24px}
+.ctu{display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(255,255,255,0.55)}
+.ctu::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--gold);flex-shrink:0}
+.cta-contact{font-size:12px;color:rgba(255,255,255,0.3);margin-top:8px}
+
+/* ─── RESPONSIVE ───────────────────────────────────────────────────────── */
+@media(max-width:900px){
+  #sidebar{width:200px}
+  .info-panel{display:none}
+  .screen-strip{max-width:280px}
+}
+@media(max-width:680px){
+  #sidebar{display:none}
+  .demo-panel{padding:16px}
+  .screen-strip{padding:0 12px}
+}
+</style>
+</head>
+<body>
+
+<!-- LANDING PAGE -->
+<div id="landing">
+  <div class="land-logo">N</div>
+  <div style="font-size:11px;letter-spacing:3px;color:var(--gold);font-weight:600;text-transform:uppercase;margin-bottom:20px">Investor Preview · 2026</div>
+  <div class="land-title">Nigeria's Payment Card<br>for the <span>World</span></div>
+  <div class="land-sub">The first 100% digital, non-resident travel card for international visitors to Nigeria. No BVN. No branch. No kiosk. Sorted before you land.</div>
+  <button class="land-cta" onclick="enterApp()">Explore the Product →</button>
+  <div class="land-badges">
+    <div class="land-badge">CBN-Compliant</div>
+    <div class="land-badge">Zero Physical Infrastructure</div>
+    <div class="land-badge">$12B Market</div>
+    <div class="land-badge">Virtual-First</div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-mark">N</div>
+      <div>
+        <div class="sb-logo-text">NairaPass</div>
+        <div class="sb-logo-sub">Investor Demo</div>
+      </div>
+    </div>
+    <div class="sb-nav">
+      <div class="sb-section">Product</div>
+      <div class="sb-item active" onclick="showView('demo')" id="nav-demo">
+        <span class="sb-item-icon">📱</span> Live App Demo
+        <span class="sb-badge">Interactive</span>
+      </div>
+      <div class="sb-section">Pitch</div>
+      <div class="sb-item" onclick="showView('problem')" id="nav-problem">
+        <span class="sb-item-icon">⚡</span> The Problem
+      </div>
+      <div class="sb-item" onclick="showView('solution')" id="nav-solution">
+        <span class="sb-item-icon">💡</span> The Solution
+      </div>
+      <div class="sb-item" onclick="showView('market')" id="nav-market">
+        <span class="sb-item-icon">🌍</span> Market Opportunity
+      </div>
+      <div class="sb-item" onclick="showView('revenue')" id="nav-revenue">
+        <span class="sb-item-icon">💰</span> Revenue Model
+      </div>
+      <div class="sb-item" onclick="showView('roadmap')" id="nav-roadmap">
+        <span class="sb-item-icon">🗺</span> Roadmap
+      </div>
+      <div class="sb-item" onclick="showView('ask')" id="nav-ask">
+        <span class="sb-item-icon">🤝</span> The Ask
+      </div>
+    </div>
+    <div class="sb-footer">
+      <div class="sb-footer-text">NairaPass Technologies<br>Seed Round · 2026<br>CONFIDENTIAL</div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div id="content">
+    <div id="topbar">
+      <div class="topbar-title" id="topbarTitle">Live App Demo</div>
+      <div class="topbar-right">
+        <button class="topbar-btn topbar-btn-ghost" onclick="showView('problem')">View Pitch →</button>
+        <button class="topbar-btn topbar-btn-gold" onclick="showView('ask')">Investment Ask</button>
+      </div>
+    </div>
+    <div id="panel">
+
+      <!-- DEMO VIEW -->
+      <div id="view-demo" class="demo-panel">
+        <!-- PHONE -->
+        <div style="display:flex;flex-direction:column;gap:16px;align-items:center">
+          <div class="demo-phone-wrap">
+            <div class="phone-glow"></div>
+            <div class="phone-frame">
+              <div class="phone-notch-wrap">
+                <div class="phone-notch">
+                  <div class="notch-cam"></div>
+                  <div class="notch-sensor"></div>
+                </div>
+              </div>
+              <div class="phone-screen" id="ps">
+                <div class="status-bar">
+                  <span class="s-time">9:41</span>
+                  <div class="s-icons">
+                    <div style="display:flex;gap:1px;align-items:flex-end">
+                      <div class="sig-b" style="height:4px"></div>
+                      <div class="sig-b" style="height:6px"></div>
+                      <div class="sig-b" style="height:9px"></div>
+                      <div class="sig-b" style="height:11px"></div>
+                    </div>
+                    <div class="batt"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="screen-strip" id="sstrip"></div>
+        </div>
+
+        <!-- INFO PANEL -->
+        <div class="info-panel" id="infoPanel">
+          <div class="ip-card">
+            <div class="ip-label">Current Screen</div>
+            <div class="ip-screen-title" id="ip-title">Splash</div>
+            <div class="ip-screen-sub" id="ip-sub">First impression. Clean brand entry.</div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-label">User Journey Flow</div>
+            <div id="flowList"></div>
+          </div>
+          <div class="ip-card">
+            <div class="ip-label">Key Stats</div>
+            <div class="stats-grid">
+              <div class="stat-mini"><div class="stat-mini-v">60s</div><div class="stat-mini-l">KYC time</div></div>
+              <div class="stat-mini"><div class="stat-mini-v">$0</div><div class="stat-mini-l">Infra cost</div></div>
+              <div class="stat-mini"><div class="stat-mini-v">100%</div><div class="stat-mini-l">POS acceptance</div></div>
+              <div class="stat-mini"><div class="stat-mini-v">0</div><div class="stat-mini-l">Humans needed</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PITCH SECTIONS (hidden by default) -->
+      <div id="view-problem" class="pitch-panel">
+        <div class="pitch-section">
+          <div class="pitch-section-tag">The Problem</div>
+          <div class="pitch-h1">Nigeria's ₦12 Trillion<br>Payment Wall</div>
+          <div class="pitch-body">Every year, millions of international visitors arrive in Nigeria to find their money is inaccessible. Foreign Visa and Mastercard cards are routinely declined. Nigerian fintech apps require a Bank Verification Number that no tourist can obtain. The black market becomes the only option — and the government knows it.</div>
+        </div>
+        <div class="pitch-divider"></div>
+        <div class="grid-2">
+          <div class="grid-card"><div class="gc-icon">💳</div><div class="gc-title">Foreign Cards Declined</div><div class="gc-body">Systematic declines at Nigerian POS terminals. Confirmed by CBN directive, December 2025.</div></div>
+          <div class="grid-card"><div class="gc-icon">🚫</div><div class="gc-title">BVN Wall</div><div class="gc-body">Every Nigerian fintech app — Opay, PalmPay, Moniepoint — requires a BVN that no visitor can get.</div></div>
+          <div class="grid-card"><div class="gc-icon">💸</div><div class="gc-title">Black Market Tax</div><div class="gc-body">Visitors lose 5–10% to unfavourable exchange rates. A $500 trip costs them $25–$50 extra — just to access their own money.</div></div>
+          <div class="grid-card"><div class="gc-icon">📋</div><div class="gc-title">Government Validated</div><div class="gc-body">CBN December 2025: ordered banks to resolve "persistent declines for international visitors." The problem is official.</div></div>
+        </div>
+      </div>
+
+      <div id="view-solution" class="pitch-panel">
+        <div class="pitch-section">
+          <div class="pitch-section-tag">The Solution</div>
+          <div class="pitch-h1">Sorted Before<br>You Land</div>
+          <div class="pitch-body">NairaPass is the first 100% digital Nigerian payment card for international visitors. Using only a Passport and Nigerian Visa — no BVN, no branch visit, no human intermediary — any visitor can have a fully functional Nigerian card in Apple Pay or Google Pay in just a few minutes.</div>
+        </div>
+        <div class="pitch-divider"></div>
+        <div class="grid-2">
+          <div class="grid-card"><div class="gc-icon">📱</div><div class="gc-title">Quick Onboarding</div><div class="gc-body">Passport scan + Visa scan + selfie liveness check. CBN Tier-1 KYC. Done before the flight lands.</div></div>
+          <div class="grid-card"><div class="gc-icon">⚡</div><div class="gc-title">Instant Virtual Card</div><div class="gc-body">Card issued directly into Apple Pay or Google Pay. Nigerian BIN — looks local to every POS terminal in the country.</div></div>
+          <div class="grid-card"><div class="gc-icon">🏧</div><div class="gc-title">Zero Physical Infrastructure</div><div class="gc-body">No kiosks. No card stock. No distribution logistics. No human factor. Every new market requires only software and a partnership agreement.</div></div>
+          <div class="grid-card"><div class="gc-icon">↔</div><div class="gc-title">Pay via Transfer</div><div class="gc-body">Generates a local virtual account for vendors without NFC terminals. Covers 100% of Nigeria's payment landscape.</div></div>
+        </div>
+      </div>
+
+      <div id="view-market" class="pitch-panel">
+        <div class="pitch-section">
+          <div class="pitch-section-tag">Market Opportunity</div>
+          <div class="pitch-h1">Africa's Largest Economy.<br>Zero Solutions.</div>
+          <div class="pitch-body">Nigeria receives 1.3 million verified overnight international arrivals annually (UNWTO 2024). Every single one faces the same payment problem on arrival. NairaPass's target market — air arrivals, non-ECOWAS — is 500,000 high-value visitors per year. NairaPass is the only product built specifically for this gap — and the regulatory environment just opened the door.</div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-block"><div class="stat-v">1.3M</div><div class="stat-l">Verified overnight arrivals 2024 (UNWTO)</div></div>
+          <div class="stat-block"><div class="stat-v">500K+</div><div class="stat-l">NairaPass TAM (air, non-ECOWAS)</div></div>
+          <div class="stat-block"><div class="stat-v">$625</div><div class="stat-l">Avg tourist spend per visit (USD)</div></div>
+          <div class="stat-block"><div class="stat-v">0</div><div class="stat-l">Competing digital solutions</div></div>
+        </div>
+        <div class="pitch-divider"></div>
+        <div class="pitch-section-tag">Acquisition Channels</div>
+        <div class="grid-2" style="margin-top:16px">
+          <div class="grid-card"><div class="gc-icon">🛂</div><div class="gc-title">VFS Global</div><div class="gc-body">Manages Nigerian visa applications in 30+ countries. Every visitor passes through VFS — partnership puts NairaPass in the visa confirmation.</div></div>
+          <div class="grid-card"><div class="gc-icon">✈</div><div class="gc-title">Airline Pre-Boarding</div><div class="gc-body">BA, Virgin, Emirates, Ethiopian — pre-departure passenger emails. Zero marginal cost per customer reached.</div></div>
+          <div class="grid-card"><div class="gc-icon">🌐</div><div class="gc-title">Diaspora Channels</div><div class="gc-body">45M Nigerians abroad. Active community networks in UK, US, UAE, Canada. Organic referral dynamics.</div></div>
+          <div class="grid-card"><div class="gc-icon">🏛</div><div class="gc-title">Embassy Networks</div><div class="gc-body">Nigerian embassies and consulates include NairaPass in visa approval materials. Reaches 100% of applicants.</div></div>
+        </div>
+      </div>
+
+      <div id="view-revenue" class="pitch-panel">
+        <div class="pitch-section">
+          <div class="pitch-section-tag">Revenue Model</div>
+          <div class="pitch-h1">Five Streams.<br>All Active Day One.</div>
+          <div class="pitch-body">Every revenue stream activates from the first card issued. No physical infrastructure means minimal fixed cost base. FY 2026 (half-year beta): ~$26K revenue. FY 2027: ~$164K revenue at 5,700 active cards. FY 2028: ~$509K revenue at 14,600 cards. EBITDA break-even: Q3–Q4 2027.</div>
+        </div>
+        <div style="margin-top:24px">
+          <div class="rev-stream"><div class="rs-num">01</div><div><div class="rs-title">FX Spread — Primary Revenue</div><div class="rs-body">2.5% margin on every NGN conversion. Better rate than black market for users. Profitable on every single load. Automatic at scale.</div></div></div>
+          <div class="rev-stream"><div class="rs-num">02</div><div><div class="rs-title">Card Issuance Fee</div><div class="rs-body">$5 per virtual card issued. Immediate, predictable, tied directly to user acquisition volume.</div></div></div>
+          <div class="rev-stream"><div class="rs-num">03</div><div><div class="rs-title">Interchange Fees</div><div class="rs-body">0.5–1% on every POS transaction — paid by the merchant's bank. Purely passive. Zero additional cost to NairaPass or the customer.</div></div></div>
+          <div class="rev-stream"><div class="rs-num">04</div><div><div class="rs-title">Float Interest</div><div class="rs-body">Pooled card balances held in CBN-compliant interest-bearing accounts. Grows automatically as the card base scales.</div></div></div>
+          <div class="rev-stream"><div class="rs-num">05</div><div><div class="rs-title">B2B White-Label</div><div class="rs-body">Airlines, remittance platforms, travel agencies sell NairaPass as their own branded card. Revenue-share. No additional headcount per partner.</div></div></div>
+        </div>
+      </div>
+
+      <div id="view-roadmap" class="pitch-panel">
+        <div class="pitch-section">
+          <div class="pitch-section-tag">12-Month Roadmap</div>
+          <div class="pitch-h1">From Licence<br>to Launch</div>
+          <div class="pitch-body">Four quarters. Zero physical infrastructure deployed at any point. Every milestone is a software build, a regulatory approval, or a partnership agreement.</div>
+        </div>
+        <div style="margin-top:24px">
+          <div class="road-item">
+            <div class="road-q"><div class="road-q-label">Q1 2026</div><div class="road-q-title">Foundation</div></div>
+            <div class="road-items">
+              <div class="road-dot">Register CAC entity + apply for PSP license</div>
+              <div class="road-dot">Approach National MFB partners (BIN access)</div>
+              <div class="road-dot">IP registration + legal framework complete</div>
+              <div class="road-dot">Begin VFS Global partnership negotiation</div>
+            </div>
+          </div>
+          <div class="road-item">
+            <div class="road-q"><div class="road-q-label">Q2 2026</div><div class="road-q-title">Build</div></div>
+            <div class="road-items">
+              <div class="road-dot">App: Passport + Visa OCR, KYC flow</div>
+              <div class="road-dot">Virtual card → Apple Pay / Google Pay provisioning</div>
+              <div class="road-dot">FX engine + MFB API integration</div>
+              <div class="road-dot">Security audit + penetration testing</div>
+            </div>
+          </div>
+          <div class="road-item">
+            <div class="road-q"><div class="road-q-label">Q3 2026</div><div class="road-q-title">Beta</div></div>
+            <div class="road-items">
+              <div class="road-dot">500 beta users — virtual card only</div>
+              <div class="road-dot">KYC approval rate, FX margin, POS acceptance tested</div>
+              <div class="road-dot">VFS Global partnership live</div>
+              <div class="road-dot">Zero physical infrastructure deployed</div>
+            </div>
+          </div>
+          <div class="road-item">
+            <div class="road-q"><div class="road-q-label">Q4 2026</div><div class="road-q-title">Launch</div></div>
+            <div class="road-items">
+              <div class="road-dot">Full public launch. Target 1,600 active cards, $25K revenue, $750K seed deployed</div>
+              <div class="road-dot">Airline pre-boarding integrations live</div>
+              <div class="road-dot">B2B white-label conversations open</div>
+              <div class="road-dot">Series A metrics package prepared</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-ask" class="pitch-panel">
+        <div class="pitch-section">
+          <div class="pitch-section-tag">The Investment Ask</div>
+          <div class="pitch-h1">Seed Round.<br>Asset-Light. First-Mover.</div>
+          <div class="pitch-body">NairaPass is seeking $500,000–$1,000,000 in seed investment. Every dollar goes into building the product and acquiring customers — not hardware, leases, or logistics. This is one of the most capital-efficient fintech models in the African market.</div>
+        </div>
+        <div class="cta-box">
+          <div style="font-size:11px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;font-weight:600;margin-bottom:12px">Seed Round Target</div>
+          <div class="cta-amt">$500K – $1M</div>
+          <div class="cta-sub">USD · Convertible Note / SAFE</div>
+          <div class="cta-use">
+            <div class="ctu">35% Technology Development</div>
+            <div class="ctu">25% Regulatory & Legal</div>
+            <div class="ctu">25% Acquisition & Partnerships</div>
+            <div class="ctu">15% Operations</div>
+          </div>
+          <div class="grid-2" style="text-align:left;margin-bottom:0">
+            <div class="grid-card" style="padding:14px"><div class="gc-title" style="font-size:13px">What you receive</div><div class="gc-body" style="margin-top:6px">Equity in Africa's first digital non-resident travel card. First-mover advantage. CBN-aligned. Pan-Africa expansion path.</div></div>
+            <div class="grid-card" style="padding:14px"><div class="gc-title" style="font-size:13px">Year 3 Vision</div><div class="gc-body" style="margin-top:6px">$50M+ annual revenue. Pan-West Africa expansion. White-label to 5+ corporate partners. Series A/B secured.</div></div>
+          </div>
+        </div>
+        <div class="cta-contact">NairaPass Technologies Limited · Seed Round 2026 · CONFIDENTIAL</div>
+      </div>
+
+    </div><!-- /panel -->
+  </div><!-- /content -->
+</div><!-- /app -->
+
+<script>
+const screens=[
+  {id:'splash',label:'Splash',title:'App Entry',sub:'First impression — clean brand entry with two paths.',steps:['Brand sets tone','Existing users sign in','New visitors begin onboarding','No friction before value'],
+  html:`<div class="scr on" style="background:#0A1628;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;text-align:center">
+    <div style="width:64px;height:64px;background:#C9A84C;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px;font-family:'Playfair Display',serif;font-weight:900;color:#0A1628;margin-bottom:20px">N</div>
+    <div style="color:white;font-size:26px;font-family:'Playfair Display',serif;font-weight:900;margin-bottom:6px">NairaPass</div>
+    <div style="color:rgba(255,255,255,0.5);font-size:12px;font-family:'DM Sans',sans-serif;margin-bottom:10px;line-height:1.6">Nigeria's payment card<br>for international visitors</div>
+    <div style="color:#C9A84C;font-size:10px;letter-spacing:2px;font-weight:700;text-transform:uppercase;margin-bottom:36px">Sorted before you land</div>
+    <div style="width:100%;display:flex;flex-direction:column;gap:9px">
+      <button class="btn-g" onclick="gS('onboard')">Get Started</button>
+      <button class="btn-s" style="color:rgba(255,255,255,0.6);border-color:rgba(255,255,255,0.15)" onclick="gS('home')">Sign In</button>
+    </div>
+    <div style="color:rgba(255,255,255,0.2);font-size:10px;font-family:'DM Sans',sans-serif;margin-top:20px">No BVN required · Passport + Visa only</div>
+  </div>`},
+  {id:'onboard',label:'Welcome',title:'Onboarding',sub:'Explains value before asking for anything. Builds trust.',steps:['Shows 3-step process','No data collected yet','Sets clear expectations','CTA after context'],
+  html:`<div class="scr on" style="display:flex;flex-direction:column">
+    <div style="background:#0A1628;padding:22px 18px 18px;text-align:center">
+      <div style="width:48px;height:48px;background:rgba(201,168,76,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:22px">💳</div>
+      <div style="color:white;font-size:16px;font-family:'Playfair Display',serif;font-weight:700;margin-bottom:4px">Ready in minutes</div>
+      <div style="color:rgba(255,255,255,0.5);font-size:11px;font-family:'DM Sans',sans-serif">Three steps to your Nigerian virtual card</div>
+      <div style="display:flex;gap:5px;justify-content:center;padding-top:12px">
+        <div style="width:18px;height:5px;background:#C9A84C;border-radius:3px"></div>
+        <div style="width:5px;height:5px;background:rgba(255,255,255,0.15);border-radius:50%"></div>
+        <div style="width:5px;height:5px;background:rgba(255,255,255,0.15);border-radius:50%"></div>
+      </div>
+    </div>
+    <div style="padding:14px;flex:1">
+      <div class="step-r"><div class="step-ic">🛂</div><div><div class="step-ti">Scan your documents</div><div class="step-su">Passport + Nigerian Visa. Quick and simple.</div></div></div>
+      <div class="step-r"><div class="step-ic">⚡</div><div><div class="step-ti">Get your virtual card</div><div class="step-su">Added to Apple Pay or Google Pay instantly</div></div></div>
+      <div class="step-r"><div class="step-ic">🇳🇬</div><div><div class="step-ti">Spend like a local</div><div class="step-su">Every POS, transfer, and vendor in Nigeria</div></div></div>
+      <div style="padding-top:8px">
+        <button class="btn-g" onclick="gS('kyc1')">Begin Verification →</button>
+        <div style="text-align:center;margin-top:8px;font-size:10px;color:#8898AA;font-family:'DM Sans',sans-serif">No BVN required · Passport + Visa only</div>
+      </div>
+    </div>
+  </div>`},
+  {id:'kyc1',label:'Passport',title:'Passport Scan',sub:'Step 1 of 3. OCR reads all passport fields automatically.',steps:['Camera opens to data page','OCR extracts name/DOB/number','User confirms details','No manual typing needed'],
+  html:`<div class="scr on" style="display:flex;flex-direction:column">
+    <div class="app-hdr"><span class="hdr-back" onclick="gS('onboard')">← Back</span><span class="hdr-title">Verification</span><span style="width:40px"></span></div>
+    <div class="kp-row">
+      <div class="kp-s"><div class="kp-c cu">1</div><div class="kp-lbl">Passport</div></div>
+      <div class="kp-line"></div>
+      <div class="kp-s"><div class="kp-c">2</div><div class="kp-lbl">Visa</div></div>
+      <div class="kp-line"></div>
+      <div class="kp-s"><div class="kp-c">3</div><div class="kp-lbl">Selfie</div></div>
+      <div class="kp-line"></div>
+      <div class="kp-s"><div class="kp-c">4</div><div class="kp-lbl">Done</div></div>
+    </div>
+    <div style="padding:10px 14px 6px;font-size:12px;font-weight:700;color:#0A1628;font-family:'DM Sans',sans-serif">Scan passport data page</div>
+    <div class="scan-box">
+      <div class="scan-corner sc-tl"></div><div class="scan-corner sc-tr"></div>
+      <div class="scan-corner sc-bl"></div><div class="scan-corner sc-br"></div>
+      <div class="scan-line"></div>
+      <div style="font-size:26px;color:rgba(201,168,76,0.5)">🛂</div>
+      <div style="color:rgba(255,255,255,0.4);font-size:10px;font-family:'DM Sans',sans-serif;margin-top:6px">Position passport within frame</div>
+    </div>
+    <div style="padding:0 14px">
+      <div class="card-s" style="margin-bottom:10px">
+        <div style="font-size:10px;color:#8898AA;font-weight:700;font-family:'DM Sans',sans-serif;margin-bottom:6px">WHY WE NEED THIS</div>
+        <div style="font-size:11px;color:#4A5568;font-family:'DM Sans',sans-serif;line-height:1.5">CBN requires identity verification before issuing cards. We use passport data for Tier-1 KYC — no BVN or NIN needed.</div>
+      </div>
+      <button class="btn-g" onclick="gS('kyc2')">Scan Passport →</button>
+    </div>
+  </div>`},
+  {id:'kyc2',label:'Visa Scan',title:'Nigerian Visa',sub:'The key differentiator — confirms legal entry authorization.',steps:['Visa scan confirms entry auth','Works with all visa types','Validates trip legitimacy','All major visa types accepted'],
+  html:`<div class="scr on" style="display:flex;flex-direction:column">
+    <div class="app-hdr"><span class="hdr-back" onclick="gS('kyc1')">← Back</span><span class="hdr-title">Verification</span><span style="width:40px"></span></div>
+    <div class="kp-row">
+      <div class="kp-s"><div class="kp-c dn">✓</div><div class="kp-lbl">Passport</div></div>
+      <div class="kp-line dn"></div>
+      <div class="kp-s"><div class="kp-c cu">2</div><div class="kp-lbl">Visa</div></div>
+      <div class="kp-line"></div>
+      <div class="kp-s"><div class="kp-c">3</div><div class="kp-lbl">Selfie</div></div>
+      <div class="kp-line"></div>
+      <div class="kp-s"><div class="kp-c">4</div><div class="kp-lbl">Done</div></div>
+    </div>
+    <div style="padding:10px 14px 6px;font-size:12px;font-weight:700;color:#0A1628;font-family:'DM Sans',sans-serif">Scan your Nigerian Visa</div>
+    <div class="scan-box" style="animation-duration:2s">
+      <div class="scan-corner sc-tl"></div><div class="scan-corner sc-tr"></div>
+      <div class="scan-corner sc-bl"></div><div class="scan-corner sc-br"></div>
+      <div class="scan-line" style="animation-duration:2s"></div>
+      <div style="font-size:26px;color:rgba(201,168,76,0.5)">📋</div>
+      <div style="color:rgba(255,255,255,0.4);font-size:10px;font-family:'DM Sans',sans-serif;margin-top:6px">Position visa sticker or e-visa page</div>
+    </div>
+    <div style="padding:0 14px">
+      <div class="info-box">✓ Accepted: Nigerian e-Visa, Visa on Arrival, ECOWAS passes, diplomatic visas</div>
+      <button class="btn-g" onclick="gS('kyc3')">Scan Visa →</button>
+    </div>
+  </div>`},
+  {id:'kyc3',label:'Selfie',title:'Liveness Check',sub:'Quick selfie confirms person holding passport is present.',steps:['Prevents identity fraud','Liveness not just photo','Blink-to-confirm check','Industry KYC standard'],
+  html:`<div class="scr on" style="display:flex;flex-direction:column">
+    <div class="app-hdr"><span class="hdr-back" onclick="gS('kyc2')">← Back</span><span class="hdr-title">Verification</span><span style="width:40px"></span></div>
+    <div class="kp-row">
+      <div class="kp-s"><div class="kp-c dn">✓</div><div class="kp-lbl">Passport</div></div>
+      <div class="kp-line dn"></div>
+      <div class="kp-s"><div class="kp-c dn">✓</div><div class="kp-lbl">Visa</div></div>
+      <div class="kp-line dn"></div>
+      <div class="kp-s"><div class="kp-c cu">3</div><div class="kp-lbl">Selfie</div></div>
+      <div class="kp-line"></div>
+      <div class="kp-s"><div class="kp-c">4</div><div class="kp-lbl">Done</div></div>
+    </div>
+    <div style="padding:10px 14px 6px;font-size:12px;font-weight:700;color:#0A1628;font-family:'DM Sans',sans-serif">Quick selfie to confirm</div>
+    <div style="display:flex;justify-content:center;margin-bottom:12px">
+      <div style="width:150px;height:150px;border-radius:50%;background:#0A1628;border:2px dashed rgba(201,168,76,0.4);display:flex;flex-direction:column;align-items:center;justify-content:center">
+        <div style="font-size:40px;color:rgba(255,255,255,0.2)">👤</div>
+        <div style="color:rgba(255,255,255,0.3);font-size:9px;font-family:'DM Sans',sans-serif;margin-top:4px">Centre your face</div>
+      </div>
+    </div>
+    <div style="padding:0 14px">
+      <div class="card-s" style="margin-bottom:10px">
+        <div style="display:flex;gap:8px;align-items:flex-start">
+          <div style="font-size:14px">💡</div>
+          <div style="font-size:11px;color:#4A5568;font-family:'DM Sans',sans-serif;line-height:1.5">Good lighting, face centred, no sunglasses. We'll ask you to blink once to confirm you're present.</div>
+        </div>
+      </div>
+      <button class="btn-g" onclick="gS('verified')">Take Selfie →</button>
+    </div>
+  </div>`},
+  {id:'verified',label:'Verified',title:'KYC Approved',sub:'All checks passed. Extracted details shown for confirmation.',steps:['Celebratory moment','Shows extracted data','KYC tier displayed','Proceeds to card issuance'],
+  html:`<div class="scr on" style="display:flex;flex-direction:column">
+    <div style="background:#0A1628;padding:26px 18px;display:flex;flex-direction:column;align-items:center;text-align:center">
+      <div class="succ-ring">✓</div>
+      <div style="color:white;font-size:16px;font-family:'Playfair Display',serif;font-weight:700;margin:12px 0 4px">Identity Verified</div>
+      <div style="color:rgba(255,255,255,0.5);font-size:11px;font-family:'DM Sans',sans-serif">CBN Tier-1 KYC · approved quickly</div>
+      <div style="margin-top:8px"><span class="tag tg">✓ KYC Approved</span></div>
+    </div>
+    <div style="padding:14px;flex:1">
+      <div class="card-s">
+        <div style="font-size:10px;color:#8898AA;font-weight:700;font-family:'DM Sans',sans-serif;margin-bottom:10px">VERIFIED DETAILS</div>
+        <div class="det-row"><span class="det-k">Full Name</span><span class="det-v">JAMES O. THORNTON</span></div>
+        <div class="det-row"><span class="det-k">Nationality</span><span class="det-v">British</span></div>
+        <div class="det-row"><span class="det-k">Passport No.</span><span class="det-v">GB••••••7</span></div>
+        <div class="det-row"><span class="det-k">Visa Type</span><span class="det-v">Nigeria e-Visa</span></div>
+        <div class="det-row"><span class="det-k">KYC Tier</span><span class="det-v" style="color:#1A7A4A">Tier 1 · Active</span></div>
+      </div>
+      <button class="btn-g" onclick="gS('card')">Issue My Card →</button>
+    </div>
+  </div>`},
+  {id:'card',label:'Card Issued',title:'Virtual Card Issued',sub:'The moment of delight. Card in Apple/Google Pay instantly.',steps:['Mastercard virtual issued','One tap → Apple Pay','One tap → Google Pay','Nigerian BIN = local card'],
+  html:`<div class="scr on" style="display:flex;flex-direction:column">
+    <div class="app-hdr"><span></span><span class="hdr-title">Card Ready</span><span></span></div>
+    <div class="scroll">
+      <div class="vc-card">
+        <div class="vc-bg1"></div><div class="vc-bg2"></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div class="vc-chip"></div>
+          <div style="color:#C9A84C;font-size:10px;font-family:'Playfair Display',serif;font-weight:700;letter-spacing:1px">NairaPass</div>
+        </div>
+        <div class="vc-num">•••• •••• •••• 4471</div>
+        <div class="vc-bot">
+          <div><div style="color:rgba(255,255,255,0.35);font-size:8px;font-family:'DM Sans',sans-serif;text-transform:uppercase;letter-spacing:1px">Card Holder</div><div class="vc-name">JAMES O. THORNTON</div></div>
+          <div style="text-align:center"><div style="color:rgba(255,255,255,0.35);font-size:8px;font-family:'DM Sans',sans-serif;text-transform:uppercase;letter-spacing:1px">Expires</div><div class="vc-exp">03/29</div></div>
+          <div class="vc-net"><div></div><div></div></div>
+        </div>
+      </div>
+      <div style="font-size:10px;color:#8898AA;font-family:'DM Sans',sans-serif;text-align:center;margin:8px 0">Add to your wallet</div>
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <button class="wlt-btn wlt-apple">🍎 Apple Pay</button>
+        <button class="wlt-btn">G Pay</button>
+      </div>
+      <div class="card-s" style="margin-bottom:10px">
+        <div class="det-row" style="padding:7px 0"><span class="det-k">Card Type</span><span class="det-v">Mastercard Virtual</span></div>
+        <div class="det-row" style="padding:7px 0"><span class="det-k">BIN</span><span class="det-v">Nigerian (local)</span></div>
+        <div class="det-row" style="padding:7px 0;border:none"><span class="det-k">Daily Limit</span><span class="det-v">$3,000 / ₦4.5M</span></div>
+      </div>
+      <button class="btn-g" onclick="gS('fund')">Fund My Card →</button>
+    </div>
+  </div>`},
+  {id:'fund',label:'Fund Card',title:'Fund the Card',sub:'Select currency, enter amount. Live NGN shown instantly.',steps:['Choose your home currency','Enter amount to load','Live NGN equivalent shown','FX rate shown transparently'],
+  html:`<div class="scr on" style="display:flex;flex-direction:column">
+    <div class="app-hdr"><span class="hdr-back" onclick="gS('card')">← Back</span><span class="hdr-title">Fund Card</span><span></span></div>
+    <div class="scroll">
+      <div class="fx-box">
+        <div class="fx-lbl">You send</div>
+        <div style="display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:8px">
+          <div style="display:flex;gap:5px">
+            <button id="cur-GBP" onclick="setCur('GBP')" style="padding:5px 10px;border-radius:20px;border:1.5px solid #C9A84C;background:#C9A84C;color:#0A1628;font-size:11px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif">£ GBP</button>
+            <button id="cur-USD" onclick="setCur('USD')" style="padding:5px 10px;border-radius:20px;border:1.5px solid rgba(255,255,255,0.2);background:transparent;color:rgba(255,255,255,0.6);font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">$ USD</button>
+            <button id="cur-EUR" onclick="setCur('EUR')" style="padding:5px 10px;border-radius:20px;border:1.5px solid rgba(255,255,255,0.2);background:transparent;color:rgba(255,255,255,0.6);font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">€ EUR</button>
+            <button id="cur-CNY" onclick="setCur('CNY')" style="padding:5px 10px;border-radius:20px;border:1.5px solid rgba(255,255,255,0.2);background:transparent;color:rgba(255,255,255,0.6);font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">¥ CNY</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;justify-content:center">
+          <span id="curSymbol" style="color:rgba(255,255,255,0.45);font-size:16px;font-family:'DM Sans',sans-serif">£</span>
+          <input style="font-size:24px;background:transparent;border:none;color:white;width:100px;text-align:center;outline:none;font-family:'Playfair Display',serif;font-weight:700" value="200" oninput="updFX(this.value)" id="fxIn">
+        </div>
+        <div class="fx-arr">↓</div>
+        <div class="fx-ngn" id="fxOut">₦369,000</div>
+        <div class="fx-rate" id="fxRate">£1 = ₦1,845 · 2.5% spread included</div>
+        <div style="margin-top:8px"><span class="tag tg" style="font-size:9px">Better rate than the black market</span></div>
+      </div>
+      <div style="font-size:11px;font-weight:700;color:#0A1628;font-family:'DM Sans',sans-serif;margin-bottom:8px">Pay with</div>
+      <div class="pay-row sel" onclick="selPay(this)">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="pay-icon">💳</div>
+          <div><div class="pay-name">Debit / Credit Card</div><div class="pay-sub">Visa, Mastercard · ••• 9243</div></div>
+        </div>
+        <div class="chk on"></div>
+      </div>
+      <div class="pay-row" onclick="selPay(this)">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="pay-icon" style="background:#1a1a1a;color:white">🍎</div>
+          <div><div class="pay-name">Apple Pay</div><div class="pay-sub">Face ID to confirm</div></div>
+        </div>
+        <div class="chk"></div>
+      </div>
+      <div class="pay-row" onclick="selPay(this)">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="pay-icon" style="background:white;border:1px solid #eee;font-weight:700;color:#4285f4;font-size:12px;font-family:'DM Sans',sans-serif">G</div>
+          <div><div class="pay-name">Google Pay</div><div class="pay-sub">Fingerprint to confirm</div></div>
+        </div>
+        <div class="chk"></div>
+      </div>
+      <div style="margin-top:12px">
+        <button class="btn-g" id="loadBtn" onclick="gS('funded')">Load ₦369,000 →</button>
+        <div style="text-align:center;margin-top:7px;font-size:10px;color:#8898AA;font-family:'DM Sans',sans-serif" id="fxMinMax">Instant · Min £10 · Max £5,000</div>
+      </div>
+    </div>
+  </div>`},
+  {id:'funded',label:'Funded!',title:'Card Funded',sub:'Confirmation. Money on card, ready to spend.',steps:['Clear success moment','Shows NGN loaded','Transaction reference','Routes to dashboard'],
+  html:`<div class="scr on" style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0A1628;padding:28px 22px;text-align:center;min-height:518px">
+    <div style="width:72px;height:72px;border-radius:50%;background:rgba(26,122,74,0.15);border:2px solid #1A7A4A;display:flex;align-items:center;justify-content:center;font-size:32px;margin-bottom:18px;animation:popIn 0.4s ease">💚</div>
+    <div style="color:white;font-size:20px;font-family:'Playfair Display',serif;font-weight:900;margin-bottom:6px">Card Funded!</div>
+    <div style="color:rgba(255,255,255,0.5);font-size:12px;font-family:'DM Sans',sans-serif;margin-bottom:22px">Your NairaPass card is ready to use anywhere in Nigeria</div>
+    <div style="background:rgba(255,255,255,0.06);border-radius:14px;padding:18px;width:100%;margin-bottom:22px;border:1px solid rgba(255,255,255,0.08)">
+      <div style="color:rgba(255,255,255,0.45);font-size:10px;font-family:'DM Sans',sans-serif;margin-bottom:4px">Amount Added</div>
+      <div style="color:#C9A84C;font-size:30px;font-family:'Playfair Display',serif;font-weight:900">₦302,000</div>
+      <div style="color:rgba(255,255,255,0.35);font-size:11px;font-family:'DM Sans',sans-serif;margin-top:4px">£200.00 GBP · Ref: NP-20260312-4471</div>
+    </div>
+    <button class="btn-g" onclick="gS('home')">Go to My Card →</button>
+  </div>`},
+  {id:'home',label:'Dashboard',title:'Home Dashboard',sub:'Balance, quick actions, and recent transactions.',steps:['Balance in NGN shown prominently','Top Up, Transfer, Card, Settings','Recent transactions listed','Full navigation active'],
+  html:`<div class="scr on" style="display:flex;flex-direction:column">
+    <div style="background:#0A1628;padding:14px 18px 20px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><div style="color:rgba(255,255,255,0.5);font-size:11px;font-family:'DM Sans',sans-serif">Good morning,</div><div style="color:white;font-size:17px;font-family:'Playfair Display',serif;font-weight:700">James</div></div>
+        <div style="width:36px;height:36px;border-radius:50%;background:#C9A84C;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#0A1628;font-family:'Playfair Display',serif;cursor:pointer" onclick="gS('settings')">JT</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.06);border-radius:13px;padding:14px;margin-top:12px;border:1px solid rgba(255,255,255,0.07)">
+        <div style="color:rgba(255,255,255,0.45);font-size:10px;font-family:'DM Sans',sans-serif">Available Balance</div>
+        <div style="color:white;font-size:30px;font-family:'Playfair Display',serif;font-weight:900;margin:3px 0">₦302,000</div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="color:#C9A84C;font-size:13px;font-family:'DM Sans',sans-serif;font-weight:500">≈ £200.00</div>
+          <span class="tag tg" style="font-size:9px">Card Active</span>
+        </div>
+      </div>
+    </div>
+    <div class="qa-grid">
+      <div class="qa" onclick="gS('fund')"><div class="qa-i">⬆</div><div class="qa-l">Top Up</div></div>
+      <div class="qa" onclick="gS('transfer')"><div class="qa-i">↔</div><div class="qa-l">Transfer</div></div>
+      <div class="qa" onclick="gS('card')"><div class="qa-i">💳</div><div class="qa-l">My Card</div></div>
+      <div class="qa" onclick="gS('settings')"><div class="qa-i">⚙</div><div class="qa-l">Settings</div></div>
+    </div>
+    <div class="scroll" style="padding-top:2px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div style="font-size:12px;font-weight:700;color:#0A1628;font-family:'DM Sans',sans-serif">Recent Transactions</div>
+        <div style="font-size:10px;color:#C9A84C;font-family:'DM Sans',sans-serif;cursor:pointer">View all</div>
+      </div>
+      <div class="txn"><div class="txn-ic">🍽</div><div><div class="txn-n">Nok by Alara</div><div class="txn-d">Today · NFC tap</div></div><div class="txn-a dr">−₦18,500</div></div>
+      <div class="txn"><div class="txn-ic">🚗</div><div><div class="txn-n">Bolt Ride</div><div class="txn-d">Today · Transfer</div></div><div class="txn-a dr">−₦4,200</div></div>
+      <div class="txn"><div class="txn-ic">🏪</div><div><div class="txn-n">Shoprite VI</div><div class="txn-d">Yesterday · POS</div></div><div class="txn-a dr">−₦12,800</div></div>
+      <div class="txn"><div class="txn-ic">⬆</div><div><div class="txn-n">Top Up</div><div class="txn-d">12 Mar · £200 loaded</div></div><div class="txn-a cr">+₦302,000</div></div>
+    </div>
+    <div class="bnav">
+      <div class="bni on"><div class="bni-i">🏠</div><div class="bni-l">Home</div><div class="bni-dot"></div></div>
+      <div class="bni" onclick="gS('card')"><div class="bni-i">💳</div><div class="bni-l">Card</div></div>
+      <div class="bni" onclick="gS('transfer')"><div class="bni-i">↔</div><div class="bni-l">Transfer</div></div>
+      <div class="bni" onclick="gS('settings')"><div class="bni-i">👤</div><div class="bni-l">Profile</div></div>
+    </div>
+  </div>`},
+  {id:'transfer',label:'Transfer',title:'Pay via Transfer',sub:'Virtual account for vendors without NFC terminals.',steps:['Generates unique virtual account','Works on all Nigerian apps','Covers the NFC gap','Permanent and reusable'],
+  html:`<div class="scr on" style="display:flex;flex-direction:column">
+    <div class="app-hdr"><span class="hdr-back" onclick="gS('home')">← Back</span><span class="hdr-title">Pay via Transfer</span><span></span></div>
+    <div class="scroll">
+      <div style="font-size:11px;color:#4A5568;font-family:'DM Sans',sans-serif;margin-bottom:12px;line-height:1.6">For vendors without card terminals — give them your virtual account number. They transfer just like a local bank transfer.</div>
+      <div class="tr-box">
+        <div style="color:rgba(255,255,255,0.4);font-size:9px;font-family:'DM Sans',sans-serif;margin-bottom:3px">YOUR VIRTUAL ACCOUNT</div>
+        <div class="tr-num">0123 456 7890</div>
+        <div class="tr-bank">🏦 Access Bank · NairaPass</div>
+        <div style="margin-top:12px">
+          <div style="color:rgba(255,255,255,0.35);font-size:9px;font-family:'DM Sans',sans-serif;margin-bottom:3px">ACCOUNT NAME</div>
+          <div style="color:#C9A84C;font-size:14px;font-family:'Playfair Display',serif;font-weight:700">JAMES O. THORNTON</div>
+        </div>
+      </div>
+      <div style="font-size:11px;font-weight:700;color:#0A1628;font-family:'DM Sans',sans-serif;margin-bottom:8px">How to pay a vendor</div>
+      <div class="ts-r"><div class="ts-n">1</div><div class="ts-t">Open your vendor's transfer app — Opay, PalmPay, any bank</div></div>
+      <div class="ts-r"><div class="ts-n">2</div><div class="ts-t">Select <strong>Access Bank</strong> as destination</div></div>
+      <div class="ts-r"><div class="ts-n">3</div><div class="ts-t">Enter <strong>0123 456 7890</strong> — confirm name shows JAMES O. THORNTON</div></div>
+      <div class="ts-r"><div class="ts-n">4</div><div class="ts-t">Enter amount and send — balance updates instantly</div></div>
+      <div class="info-box" style="margin-top:10px">This account is permanent and reusable. Your NairaPass balance updates the moment the transfer is received.</div>
+    </div>
+    <div style="padding:0 14px 12px"><button class="btn-s" onclick="gS('home')">Back to Home</button></div>
+  </div>`},
+  {id:'settings',label:'Profile',title:'Profile & Settings',sub:'KYC status, card controls, security, support.',steps:['KYC status badge shown','Card controls: freeze, limits','Security: biometrics, PIN','Support and documents'],
+  html:`<div class="scr on" style="display:flex;flex-direction:column">
+    <div style="background:#0A1628;padding:20px 18px;display:flex;align-items:center;gap:12px">
+      <div style="width:48px;height:48px;border-radius:50%;background:#C9A84C;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#0A1628;font-family:'Playfair Display',serif">JT</div>
+      <div>
+        <div style="color:white;font-size:15px;font-family:'Playfair Display',serif;font-weight:700">James Thornton</div>
+        <div style="color:rgba(255,255,255,0.45);font-size:10px;font-family:'DM Sans',sans-serif;margin-top:1px">j.thornton@email.co.uk</div>
+        <div style="display:inline-flex;align-items:center;gap:4px;background:rgba(26,122,74,0.2);color:#1A7A4A;border-radius:20px;padding:2px 8px;font-size:9px;font-weight:700;font-family:'DM Sans',sans-serif;margin-top:4px">✓ KYC Verified · Tier 1</div>
+      </div>
+    </div>
+    <div class="scroll">
+      <div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#8898AA;font-family:'DM Sans',sans-serif;padding:0 0 6px;font-weight:600">My Card</div>
+      <div class="set-row" onclick="gS('card')"><div style="display:flex;align-items:center"><span class="set-ico">💳</span><div><div class="set-nm">View Card Details</div><div class="set-sb">•••• •••• •••• 4471</div></div></div><span style="color:#8898AA;font-size:13px">›</span></div>
+      <div class="set-row"><div style="display:flex;align-items:center"><span class="set-ico">🔒</span><div><div class="set-nm">Freeze Card</div><div class="set-sb">Temporarily block all transactions</div></div></div><div class="tog"></div></div>
+      <div class="set-row"><div style="display:flex;align-items:center"><span class="set-ico">💰</span><div><div class="set-nm">Spending Limits</div><div class="set-sb">Daily: $3,000</div></div></div><span style="color:#8898AA;font-size:13px">›</span></div>
+      <div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#8898AA;font-family:'DM Sans',sans-serif;padding:14px 0 6px;font-weight:600">Security</div>
+      <div class="set-row"><div style="display:flex;align-items:center"><span class="set-ico">👆</span><div><div class="set-nm">Biometric Login</div><div class="set-sb">Face ID / Fingerprint · Active</div></div></div><div class="tog"></div></div>
+      <div class="set-row"><div style="display:flex;align-items:center"><span class="set-ico">💬</span><div><div class="set-nm">Live Chat Support</div><div class="set-sb">Response: ~4 mins</div></div></div><span style="color:#8898AA;font-size:13px">›</span></div>
+    </div>
+    <div class="bnav">
+      <div class="bni" onclick="gS('home')"><div class="bni-i">🏠</div><div class="bni-l">Home</div></div>
+      <div class="bni" onclick="gS('card')"><div class="bni-i">💳</div><div class="bni-l">Card</div></div>
+      <div class="bni" onclick="gS('transfer')"><div class="bni-i">↔</div><div class="bni-l">Transfer</div></div>
+      <div class="bni on"><div class="bni-i">👤</div><div class="bni-l">Profile</div><div class="bni-dot"></div></div>
+    </div>
+  </div>`}
+];
+
+let cur='splash';
+const views=['demo','problem','solution','market','revenue','roadmap','ask'];
+
+function enterApp(){
+  document.getElementById('landing').classList.add('out');
+  document.getElementById('app').classList.add('in');
+  setTimeout(()=>{document.getElementById('landing').style.display='none'},700);
+  buildDemo();
+}
+
+function showView(v){
+  views.forEach(id=>{
+    const el=document.getElementById('view-'+id);
+    if(el){el.style.display='none';if(el.classList)el.classList.remove('on')}
+    const nb=document.getElementById('nav-'+id);
+    if(nb)nb.classList.remove('active');
+  });
+  const tv=document.getElementById('view-'+v);
+  if(tv){
+    if(v==='demo'){tv.style.display='flex'}
+    else{tv.style.display='block';tv.classList.add('on')}
+  }
+  const nb=document.getElementById('nav-'+v);
+  if(nb)nb.classList.add('active');
+  const titles={demo:'Live App Demo',problem:'The Problem',solution:'The Solution',market:'Market Opportunity',revenue:'Revenue Model',roadmap:'12-Month Roadmap',ask:'Investment Ask'};
+  document.getElementById('topbarTitle').textContent=titles[v]||v;
+}
+
+function buildDemo(){
+  const ps=document.getElementById('ps');
+  const strip=document.getElementById('sstrip');
+  const fl=document.getElementById('flowList');
+  strip.innerHTML=screens.map(s=>`<button class="ss-btn${s.id===cur?' active':''}" onclick="gS('${s.id}')">${s.label}</button>`).join('');
+  fl.innerHTML=screens.map((s,i)=>`<div class="flow-arrow${s.id===cur?' curr':''}" onclick="gS('${s.id}')"><div class="fa-num">${i+1}</div><div class="fa-text">${s.title}</div></div>`).join('');
+  const sb=ps.querySelector('.status-bar');
+  Array.from(ps.children).forEach(c=>{if(!c.classList.contains('status-bar')&&c!==sb)c.remove()});
+  const sc=screens.find(s=>s.id===cur);
+  if(sc){
+    const tmp=document.createElement('div');
+    tmp.innerHTML=sc.html;
+    ps.appendChild(tmp.firstElementChild);
+    document.getElementById('ip-title').textContent=sc.title;
+    document.getElementById('ip-sub').textContent=sc.sub;
+  }
+}
+
+function gS(id){
+  cur=id;
+  if(document.getElementById('view-demo').style.display!=='none'){
+    buildDemo();
+  }
+}
+
+// Currency rates vs NGN (NairaPass blended rate, 2.5% spread included)
+const FX_RATES={
+  GBP:{ symbol:'£', rate:1845, label:'GBP', min:10,  max:5000,  rateLabel:'£1 = ₦1,845' },
+  USD:{ symbol:'$', rate:1380, label:'USD', min:10,  max:5000,  rateLabel:'$1 = ₦1,380' },
+  EUR:{ symbol:'€', rate:1556, label:'EUR', min:10,  max:5000,  rateLabel:'€1 = ₦1,556' },
+  CNY:{ symbol:'¥', rate:190,  label:'CNY', min:100, max:50000, rateLabel:'¥1 = ₦190'   },
+};
+let activeCur='GBP';
+
+function setCur(cur){
+  activeCur=cur;
+  const cfg=FX_RATES[cur];
+  // Update currency buttons
+  ['GBP','USD','EUR','CNY'].forEach(c=>{
+    const btn=document.getElementById('cur-'+c);
+    if(!btn) return;
+    if(c===cur){
+      btn.style.background='#C9A84C';
+      btn.style.color='#0A1628';
+      btn.style.borderColor='#C9A84C';
+      btn.style.fontWeight='700';
+    } else {
+      btn.style.background='transparent';
+      btn.style.color='rgba(255,255,255,0.6)';
+      btn.style.borderColor='rgba(255,255,255,0.2)';
+      btn.style.fontWeight='600';
+    }
+  });
+  // Update symbol
+  const sym=document.getElementById('curSymbol');
+  if(sym) sym.textContent=cfg.symbol;
+  // Update min/max hint
+  const mm=document.getElementById('fxMinMax');
+  if(mm) mm.textContent='Instant · Min '+cfg.symbol+cfg.min.toLocaleString()+' · Max '+cfg.symbol+cfg.max.toLocaleString();
+  // Recalculate
+  const inp=document.getElementById('fxIn');
+  updFX(inp ? inp.value : 200);
+}
+
+function updFX(v){
+  const n=parseFloat(v)||0;
+  const cfg=FX_RATES[activeCur]||FX_RATES.GBP;
+  const ngn=Math.round(n*cfg.rate);
+  const el=document.getElementById('fxOut');
+  if(el) el.textContent='₦'+ngn.toLocaleString();
+  const rateEl=document.getElementById('fxRate');
+  if(rateEl) rateEl.textContent=cfg.rateLabel+' · 2.5% spread included';
+  const btn=document.getElementById('loadBtn');
+  if(btn) btn.textContent='Load ₦'+ngn.toLocaleString()+' →';
+}
+
+function selPay(el){
+  document.querySelectorAll('.pay-row').forEach(r=>{
+    r.classList.remove('sel');
+    const c=r.querySelector('.chk');
+    if(c)c.classList.remove('on');
+  });
+  el.classList.add('sel');
+  const c=el.querySelector('.chk');
+  if(c)c.classList.add('on');
+}
+
+document.getElementById('view-demo').style.display='flex';
+views.slice(1).forEach(id=>{
+  const el=document.getElementById('view-'+id);
+  if(el)el.style.display='none';
+});
+</script>
+</body>
+</html>
